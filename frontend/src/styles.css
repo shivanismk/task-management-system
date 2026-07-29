@@ -1,0 +1,104 @@
+:root {
+  --brand: #4f46e5;
+  --brand-dark: #4338ca;
+  --surface: #f6f7fb;
+}
+
+body {
+  background: var(--surface);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1f2937;
+}
+
+.btn-brand {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+.btn-brand:hover,
+.btn-brand:focus {
+  background: var(--brand-dark);
+  border-color: var(--brand-dark);
+  color: #fff;
+}
+
+.text-brand {
+  color: var(--brand);
+}
+
+.card {
+  border: none;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #eef2ff 0%, #f6f7fb 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 460px;
+}
+
+.task-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.1);
+}
+
+.task-completed .task-title {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.badge-status-pending {
+  background: #fef3c7;
+  color: #92400e;
+}
+.badge-status-in-progress {
+  background: #dbeafe;
+  color: #1e40af;
+}
+.badge-status-completed {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.badge-priority-high {
+  background: #fee2e2;
+  color: #991b1b;
+}
+.badge-priority-medium {
+  background: #fef3c7;
+  color: #92400e;
+}
+.badge-priority-low {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.stat-card {
+  border-left: 4px solid var(--brand);
+}
+
+.invalid-feedback.d-block {
+  font-size: 0.825rem;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+@media (max-width: 576px) {
+  .card-body {
+    padding: 1rem;
+  }
+}

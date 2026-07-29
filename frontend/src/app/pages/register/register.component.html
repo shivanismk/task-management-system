@@ -1,0 +1,136 @@
+<div class="auth-wrapper">
+  <div class="card auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <i class="bi bi-person-plus display-5 text-brand"></i>
+        <h1 class="h4 mt-2 mb-1">Create your account</h1>
+        <p class="text-muted small mb-0">It only takes a moment</p>
+      </div>
+
+      <div class="alert alert-danger py-2" *ngIf="serverError()">
+        <i class="bi bi-exclamation-triangle me-1"></i>{{ serverError() }}
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label class="form-label" for="username">Username</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input
+              id="username"
+              type="text"
+              class="form-control"
+              [class.is-invalid]="invalid('username')"
+              formControlName="username"
+              placeholder="jane.doe"
+              autocomplete="username"
+            />
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="invalid('username')">
+            <span *ngIf="f.username.errors?.['required']">Username is required.</span>
+            <span *ngIf="f.username.errors?.['minlength']">Must be at least 3 characters.</span>
+            <span *ngIf="f.username.errors?.['maxlength']">Cannot exceed 30 characters.</span>
+            <span *ngIf="f.username.errors?.['pattern']">
+              Only letters, numbers, spaces, dots, dashes and underscores are allowed.
+            </span>
+            <span *ngIf="f.username.errors?.['blank']">Username cannot be only spaces.</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="email">Email address</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+            <input
+              id="email"
+              type="email"
+              class="form-control"
+              [class.is-invalid]="invalid('email')"
+              formControlName="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+            />
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="invalid('email')">
+            <span *ngIf="f.email.errors?.['required']">Email is required.</span>
+            <span *ngIf="f.email.errors?.['email']">Enter a valid email address.</span>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="role">Role</label>
+          <select
+            id="role"
+            class="form-select"
+            [class.is-invalid]="invalid('role')"
+            formControlName="role"
+          >
+            <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+          </select>
+          <div class="form-text">{{ selectedRoleHint }}</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="password">Password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              [class.is-invalid]="invalid('password')"
+              formControlName="password"
+              placeholder="At least 6 characters"
+              autocomplete="new-password"
+            />
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              (click)="showPassword.set(!showPassword())"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              <i class="bi" [ngClass]="showPassword() ? 'bi-eye-slash' : 'bi-eye'"></i>
+            </button>
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="invalid('password')">
+            <span *ngIf="f.password.errors?.['required']">Password is required.</span>
+            <span *ngIf="f.password.errors?.['minlength']">Must be at least 6 characters.</span>
+            <span *ngIf="f.password.errors?.['weak']">
+              Must contain at least one letter and one number.
+            </span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label" for="confirmPassword">Confirm password</label>
+          <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+            <input
+              id="confirmPassword"
+              [type]="showPassword() ? 'text' : 'password'"
+              class="form-control"
+              [class.is-invalid]="invalid('confirmPassword')"
+              formControlName="confirmPassword"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="invalid('confirmPassword')">
+            <span *ngIf="f.confirmPassword.errors?.['required']">Please confirm your password.</span>
+            <span *ngIf="f.confirmPassword.errors?.['mismatch']">Passwords do not match.</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-brand w-100 py-2" [disabled]="loading()">
+          <span *ngIf="loading()" class="spinner-border spinner-border-sm me-2"></span>
+          {{ loading() ? 'Creating account…' : 'Create account' }}
+        </button>
+      </form>
+
+      <p class="text-center text-muted small mt-4 mb-0">
+        Already registered?
+        <a routerLink="/login" class="text-brand fw-semibold text-decoration-none">Sign in</a>
+      </p>
+    </div>
+  </div>
+</div>

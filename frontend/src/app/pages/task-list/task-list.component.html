@@ -1,0 +1,305 @@
+<!-- Header -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h1 class="h4 mb-1">
+      {{ auth.isEmployee() ? 'My Tasks' : 'Tasks' }}
+    </h1>
+    <p class="text-muted small mb-0">
+      <ng-container [ngSwitch]="auth.role()">
+        <span *ngSwitchCase="'manager'">You can view, edit and reassign every task.</span>
+        <span *ngSwitchCase="'team_lead'">You can manage your own tasks and your team's.</span>
+        <span *ngSwitchDefault>Tasks you created are assigned to you automatically.</span>
+      </ng-container>
+    </p>
+  </div>
+  <button class="btn btn-brand" (click)="openCreate()">
+    <i class="bi bi-plus-lg me-1"></i>New task
+  </button>
+</div>
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100">
+      <div class="card-body py-3">
+        <div class="text-muted small">Total</div>
+        <div class="h4 mb-0">{{ stats().total }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100" style="border-left-color:#f59e0b">
+      <div class="card-body py-3">
+        <div class="text-muted small">Pending</div>
+        <div class="h4 mb-0">{{ stats().pending }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100" style="border-left-color:#3b82f6">
+      <div class="card-body py-3">
+        <div class="text-muted small">In progress</div>
+        <div class="h4 mb-0">{{ stats().inProgress }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card h-100" style="border-left-color:#10b981">
+      <div class="card-body py-3">
+        <div class="text-muted small">Completed</div>
+        <div class="h4 mb-0">{{ stats().completed }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="row g-3 align-items-end">
+      <div class="col-12 col-lg-4">
+        <label class="form-label small text-muted mb-1" for="search">Search</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input
+            id="search"
+            type="text"
+            class="form-control"
+            placeholder="Search title or description…"
+            (input)="onSearch($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-3" *ngIf="auth.canAssignOthers()">
+        <label class="form-label small text-muted mb-1" for="assignee">Assignee</label>
+        <select
+          id="assignee"
+          class="form-select"
+          [ngModel]="assigneeFilter()"
+          (ngModelChange)="assigneeFilter.set($event)"
+        >
+          <option value="all">All users</option>
+          <option *ngFor="let u of assignableUsers()" [value]="u._id">
+            {{ u.username }} ({{ roleLabels[u.role] }})
+          </option>
+        </select>
+      </div>
+
+      <div class="col-12 col-md-6 col-lg-3">
+        <label class="form-label small text-muted mb-1" for="sort">Sort by</label>
+        <select
+          id="sort"
+          class="form-select"
+          [ngModel]="sortBy()"
+          (ngModelChange)="onSortChange($event)"
+        >
+          <option value="-updatedAt">Recently updated</option>
+          <option value="-createdAt">Newest first</option>
+          <option value="createdAt">Oldest first</option>
+          <option value="dueDate">Due date</option>
+          <option value="title">Title (A–Z)</option>
+        </select>
+      </div>
+
+      <div class="col-12 col-lg-2 d-grid">
+        <button class="btn btn-outline-secondary" (click)="clearFilters()">
+          <i class="bi bi-x-circle me-1"></i>Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Status filter pills -->
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button
+        type="button"
+        class="btn btn-sm"
+        [ngClass]="statusFilter() === 'all' ? 'btn-brand' : 'btn-outline-secondary'"
+        (click)="statusFilter.set('all')"
+      >
+        All <span class="badge bg-white text-dark ms-1">{{ counts().all }}</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [ngClass]="statusFilter() === 'pending' ? 'btn-brand' : 'btn-outline-secondary'"
+        (click)="statusFilter.set('pending')"
+      >
+        Pending <span class="badge bg-white text-dark ms-1">{{ counts().pending }}</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [ngClass]="statusFilter() === 'in-progress' ? 'btn-brand' : 'btn-outline-secondary'"
+        (click)="statusFilter.set('in-progress')"
+      >
+        In progress
+        <span class="badge bg-white text-dark ms-1">{{ counts()['in-progress'] }}</span>
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        [ngClass]="statusFilter() === 'completed' ? 'btn-brand' : 'btn-outline-secondary'"
+        (click)="statusFilter.set('completed')"
+      >
+        Completed <span class="badge bg-white text-dark ms-1">{{ counts().completed }}</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading -->
+<div class="text-center py-5" *ngIf="loading()">
+  <div class="spinner-border text-brand" role="status">
+    <span class="visually-hidden">Loading…</span>
+  </div>
+  <p class="text-muted mt-3 mb-0">Loading tasks…</p>
+</div>
+
+<!-- Empty state -->
+<div class="card" *ngIf="!loading() && filteredTasks().length === 0">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-inbox display-4 text-muted"></i>
+    <h6 class="mt-3">No tasks found</h6>
+    <p class="text-muted small mb-3">
+      {{
+        tasks().length === 0
+          ? 'Create your first task to get started.'
+          : 'Try adjusting your filters or search term.'
+      }}
+    </p>
+    <button class="btn btn-brand btn-sm" (click)="openCreate()">
+      <i class="bi bi-plus-lg me-1"></i>New task
+    </button>
+  </div>
+</div>
+
+<!-- Task list -->
+<div class="row g-3" *ngIf="!loading()">
+  <div class="col-12" *ngFor="let task of filteredTasks(); trackBy: trackById">
+    <div class="card task-card" [class.task-completed]="task.status === 'completed'">
+      <div class="card-body">
+        <div class="d-flex flex-wrap align-items-start gap-3">
+          <!-- Complete toggle -->
+          <div class="form-check pt-1">
+            <input
+              class="form-check-input cursor-pointer"
+              type="checkbox"
+              [checked]="task.status === 'completed'"
+              [disabled]="!canModify(task)"
+              (change)="toggleComplete(task)"
+              [attr.aria-label]="'Mark ' + task.title + ' complete'"
+            />
+          </div>
+
+          <!-- Main -->
+          <div class="flex-grow-1 min-width-0">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <h6 class="mb-0 task-title">{{ task.title }}</h6>
+              <span class="badge rounded-pill" [ngClass]="'badge-status-' + task.status">
+                {{ task.status === 'in-progress' ? 'In Progress' : (task.status | titlecase) }}
+              </span>
+              <span class="badge rounded-pill" [ngClass]="'badge-priority-' + task.priority">
+                {{ task.priority | titlecase }}
+              </span>
+              <span class="badge rounded-pill bg-danger-subtle text-danger" *ngIf="isOverdue(task)">
+                <i class="bi bi-clock-history me-1"></i>Overdue
+              </span>
+            </div>
+
+            <p class="text-muted small mb-2 mt-2" *ngIf="task.description">
+              {{ task.description }}
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 text-muted" style="font-size: 0.8rem">
+              <span>
+                <i class="bi bi-person-check me-1"></i>
+                {{ task.assignedTo.username || 'Unassigned' }}
+                <span class="text-secondary" *ngIf="task.assignedTo.role">
+                  ({{ roleLabels[task.assignedTo.role] }})
+                </span>
+              </span>
+              <span *ngIf="task.createdBy && task.createdBy._id !== task.assignedTo._id">
+                <i class="bi bi-pencil me-1"></i>created by {{ task.createdBy.username }}
+              </span>
+              <span *ngIf="task.dueDate">
+                <i class="bi bi-calendar-event me-1"></i>due {{ task.dueDate | date: 'mediumDate' }}
+              </span>
+              <span>
+                <i class="bi bi-arrow-repeat me-1"></i>updated
+                {{ task.updatedAt | date: 'short' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="d-flex align-items-center gap-2 ms-auto">
+            <select
+              class="form-select form-select-sm"
+              style="width: auto"
+              [ngModel]="task.status"
+              (ngModelChange)="changeStatus(task, $event)"
+              [disabled]="!canModify(task)"
+              aria-label="Change status"
+            >
+              <option value="pending">Pending</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+
+            <select
+              *ngIf="auth.canAssignOthers()"
+              class="form-select form-select-sm"
+              style="width: auto"
+              [ngModel]="task.assignedTo._id"
+              (ngModelChange)="reassign(task, $event)"
+              [disabled]="!canModify(task)"
+              aria-label="Reassign task"
+            >
+              <option *ngFor="let u of assignableUsers()" [value]="u._id">
+                {{ u.username }}
+              </option>
+            </select>
+
+            <button
+              class="btn btn-sm btn-outline-secondary"
+              (click)="openEdit(task)"
+              [disabled]="!canModify(task)"
+              aria-label="Edit task"
+            >
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button
+              class="btn btn-sm btn-outline-danger"
+              (click)="askDelete(task)"
+              [disabled]="!canModify(task)"
+              aria-label="Delete task"
+            >
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals -->
+<app-task-form
+  *ngIf="showForm()"
+  [task]="editingTask()"
+  [assignableUsers]="assignableUsers()"
+  [saving]="saving()"
+  (save)="handleSave($event)"
+  (cancel)="closeForm()"
+></app-task-form>
+
+<app-confirm-dialog
+  *ngIf="taskToDelete()"
+  title="Delete this task?"
+  [message]="'“' + taskToDelete()!.title + '” will be permanently removed.'"
+  confirmLabel="Delete"
+  [busy]="deleting()"
+  (confirm)="confirmDelete()"
+  (cancel)="taskToDelete.set(null)"
+></app-confirm-dialog>
